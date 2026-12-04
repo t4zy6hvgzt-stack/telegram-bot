@@ -1,4 +1,5 @@
 
+
 import os
 import requests
 from flask import Flask, request
@@ -10,15 +11,7 @@ TELEGRAM_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 OPENAI_KEY = os.environ["OPENAI_API_KEY"]
 
 client = OpenAI(api_key=OPENAI_KEY)
-
 TG_URL = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}"
-
-bot_info = requests.get(
-    f"{TG_URL}/getMe", timeout=20
-).json()
-
-BOT_ID = bot_info["result"]["id"]
-BOT_USERNAME = bot_info["result"]["username"].lower()
 
 def send_message(chat_id, text, reply_id=None):
     data = {
@@ -38,9 +31,8 @@ def ask_ai(question):
     response = client.responses.create(
         model="gpt-4.1-mini",
         instructions=(
-            "Ты RB_bot, дружелюбный AI-помощник "
-            "группы Четвертак. Отвечай на русском языке, "
-            "понятно, вежливо и по существу."
+            "Ты RB_bot, дружелюбный помощник группы Четвертак. "
+            "Отвечай на русском языке, понятно и по существу."
         ),
         input=question
     )
@@ -55,7 +47,7 @@ def webhook():
     update = request.json or {}
     message = update.get("message", {})
 
-    if not message or "text" not in message:
+    if not message or not message.get("text"):
         return "OK"
 
     chat_id = message["chat"]["id"]
@@ -65,7 +57,7 @@ def webhook():
     if text.startswith("/start"):
         send_message(
             chat_id,
-            "Привет! Я RB_bot. Напиши /ask и свой вопрос.",
+            "Привет! Я RB_bot. Я готов отвечать на ваши сообщения!",
             reply_id
         )
         return "OK"
@@ -73,15 +65,7 @@ def webhook():
     if text.startswith("/ask"):
         question = text[4:].strip()
     else:
-            else:
         question = text
-
-        if not is_reply and not is_mention:
-            return "OK"
-
-        question = text.replace(
-            f"@{BOT_USERNAME}", ""
-        ).strip()
 
     if not question:
         send_message(chat_id, "Напиши свой вопрос.", reply_id)
@@ -93,7 +77,7 @@ def webhook():
     except Exception:
         send_message(
             chat_id,
-            "Извини, произошла ошибка. Попробуй ещё раз.",
+            "Произошла ошибка. Попробуй ещё раз.",
             reply_id
         )
 
@@ -107,3 +91,4 @@ if os.getenv("RENDER_EXTERNAL_URL"):
         },
         timeout=20
     )
+
