@@ -73,13 +73,8 @@ def webhook():
     if text.startswith("/ask"):
         question = text[4:].strip()
     else:
-        is_reply = (
-            message.get("reply_to_message", {})
-            .get("from", {})
-            .get("id") == BOT_ID
-        )
-
-        is_mention = f"@{BOT_USERNAME}" in text.lower()
+            else:
+        question = text
 
         if not is_reply and not is_mention:
             return "OK"
